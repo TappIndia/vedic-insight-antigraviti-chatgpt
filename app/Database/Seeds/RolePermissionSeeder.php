@@ -8,79 +8,58 @@ class RolePermissionSeeder extends Seeder
 {
     public function run()
     {
-        $allPermissions = $this->db->table('permissions')
-            ->select('id')
-            ->get()->getResultArray();
-
-        $permissionMap = [];
-
-        foreach ($allPermissions as $permission) {
-            $permissionMap[] = (int) $permission['id'];
-        }
-
-        $rolePermissions = [
-            'super-admin' => $permissionMap,
-
-            'admin' => [
-                'dashboard.view',
-                'users.manage',
-                'users.view',
-                'services.manage',
-                'services.view',
-                'bookings.manage',
-                'bookings.view',
-                'payments.manage',
-                'reports.view',
-                'settings.manage',
-                'translations.manage',
+        $assignments = [
+            'Super Admin' => [
+                'View Dashboard', 'Manage Users', 'View Users',
+                'Manage Roles', 'Manage Permissions', 'Manage Services',
+                'View Services', 'Manage Bookings', 'View Bookings',
+                'Manage Payments', 'View Reports', 'Manage Settings',
+                'Manage Translations',
             ],
 
-            'astrologer' => [
-                'dashboard.view',
-                'bookings.view',
-                'services.view',
+            'Admin' => [
+                'View Dashboard', 'Manage Users', 'View Users',
+                'Manage Services', 'View Services', 'Manage Bookings',
+                'View Bookings', 'Manage Payments', 'View Reports',
+                'Manage Settings', 'Manage Translations',
             ],
 
-            'customer' => [
-                'services.view',
+            'Astrologer' => [
+                'View Dashboard', 'View Services', 'View Bookings',
+            ],
+
+            'Customer' => [
+                'View Services',
             ],
         ];
 
-        foreach ($rolePermissions as $roleSlug => $permissions) {
+        foreach ($assignments as $roleName => $permissionNames) {
             $role = $this->db->table('roles')
-                ->where('slug', $roleSlug)
+                ->where('name', $roleName)
                 ->get()->getRowArray();
 
             if (!$role) {
                 continue;
             }
 
-            if ($roleSlug === 'super-admin') {
-                $permissionIds = $permissions;
-            } else {
-                $permissionIds = [];
-
-                foreach ($permissions as $slug) {
-                    $permission = $this->db->table('permissions')
-                        ->where('slug', $slug)
-                        ->get()->getRowArray();
-
-                    if ($permission) {
-                        $permissionIds[] = (int) $permission['id'];
-                    }
-                }
-            }
-
-            foreach ($permissionIds as $permissionId) {
-                $exists = $this->db->table('role_permissions')
-                    ->where('role_id', $role['id'])
-                    ->where('permission_id', $permissionId)
+            foreach ($permissionNames as $permissionName) {
+                $permission = $this->db->table('permissions')
+                    ->where('name', $permissionName)
                     ->get()->getRowArray();
 
-                if (!$exists) {
+                if (!$permission) {
+                    continue;
+                }
+
+                $existing = $this->db->table('role_permissions')
+                    ->where('role_id', $role['id'])
+                    ->where('permission_id', $permission['id'])
+                    ->get()->getRowArray();
+
+                if (!$existing) {
                     $this->db->table('role_permissions')->insert([
                         'role_id' => $role['id'],
-                        'permission_id' => $permissionId,
+                        'permission_id' => $permission['id'],
                     ]);
                 }
             }

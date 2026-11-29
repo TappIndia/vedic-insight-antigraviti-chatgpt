@@ -9,15 +9,15 @@ class RoleSeeder extends Seeder
     public function run()
     {
         $roles = [
-            ['name' => 'Super Admin', 'slug' => 'super-admin', 'description' => 'Full system access.'],
-            ['name' => 'Admin', 'slug' => 'admin', 'description' => 'Website administration.'],
-            ['name' => 'Astrologer', 'slug' => 'astrologer', 'description' => 'Astrology services and consultations.'],
-            ['name' => 'Customer', 'slug' => 'customer', 'description' => 'Registered website customer.'],
+            ['name' => 'Super Admin', 'description' => 'Full system access.'],
+            ['name' => 'Admin', 'description' => 'Website administration.'],
+            ['name' => 'Astrologer', 'description' => 'Astrology consultations.'],
+            ['name' => 'Customer', 'description' => 'Registered website customer.'],
         ];
 
         foreach ($roles as $role) {
             $existing = $this->db->table('roles')
-                ->where('slug', $role['slug'])
+                ->where('name', $role['name'])
                 ->get()->getRowArray();
 
             if (!$existing) {

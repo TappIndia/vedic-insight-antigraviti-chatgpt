@@ -9,28 +9,31 @@ class PermissionSeeder extends Seeder
     public function run()
     {
         $permissions = [
-            ['name' => 'View Dashboard', 'slug' => 'dashboard.view'],
-            ['name' => 'Manage Users', 'slug' => 'users.manage'],
-            ['name' => 'View Users', 'slug' => 'users.view'],
-            ['name' => 'Manage Roles', 'slug' => 'roles.manage'],
-            ['name' => 'Manage Permissions', 'slug' => 'permissions.manage'],
-            ['name' => 'Manage Services', 'slug' => 'services.manage'],
-            ['name' => 'View Services', 'slug' => 'services.view'],
-            ['name' => 'Manage Bookings', 'slug' => 'bookings.manage'],
-            ['name' => 'View Bookings', 'slug' => 'bookings.view'],
-            ['name' => 'Manage Payments', 'slug' => 'payments.manage'],
-            ['name' => 'View Reports', 'slug' => 'reports.view'],
-            ['name' => 'Manage Settings', 'slug' => 'settings.manage'],
-            ['name' => 'Manage Translations', 'slug' => 'translations.manage'],
+            'View Dashboard',
+            'Manage Users',
+            'View Users',
+            'Manage Roles',
+            'Manage Permissions',
+            'Manage Services',
+            'View Services',
+            'Manage Bookings',
+            'View Bookings',
+            'Manage Payments',
+            'View Reports',
+            'Manage Settings',
+            'Manage Translations',
         ];
 
-        foreach ($permissions as $permission) {
+        foreach ($permissions as $name) {
             $existing = $this->db->table('permissions')
-                ->where('slug', $permission['slug'])
+                ->where('name', $name)
                 ->get()->getRowArray();
 
             if (!$existing) {
-                $this->db->table('permissions')->insert($permission);
+                $this->db->table('permissions')->insert([
+                    'name' => $name,
+                    'description' => $name,
+                ]);
             }
         }
     }

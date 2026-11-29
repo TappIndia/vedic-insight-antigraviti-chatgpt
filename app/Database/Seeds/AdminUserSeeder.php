@@ -8,22 +8,22 @@ class AdminUserSeeder extends Seeder
 {
     public function run()
     {
+        $email = 'admin@vedicinsight.in';
+
         $role = $this->db->table('roles')
-            ->where('slug', 'super-admin')
+            ->where('name', 'Super Admin')
             ->get()->getRowArray();
 
         if (!$role) {
             throw new \RuntimeException('Super Admin role not found. Run RoleSeeder first.');
         }
 
-        $email = 'admin@vedicinsight.in';
-
         $existing = $this->db->table('users')
             ->where('email', $email)
             ->get()->getRowArray();
 
         if ($existing) {
-            return;
+            throw new \RuntimeException('Admin account already exists. Password was not changed.');
         }
 
         $password = bin2hex(random_bytes(12));
@@ -32,7 +32,7 @@ class AdminUserSeeder extends Seeder
             'role_id' => $role['id'],
             'name' => 'VedicInsight Administrator',
             'email' => $email,
-            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'password' => password_hash($password, PASSWORD_DEFAULT),
             'status' => 'active',
         ]);
 
@@ -47,10 +47,10 @@ class AdminUserSeeder extends Seeder
 
         file_put_contents(
             $passwordFile,
-            "VedicInsight Initial Admin Login\n" .
-            "Email: " . $email . "\n" .
-            "Password: " . $password . "\n" .
-            "Change this password immediately after login.\n"
+            "VedicInsight Admin Login\n" .
+            "Email: {$email}\n" .
+            "Password: {$password}\n" .
+            "Change this password after login.\n"
         );
 
         @chmod($passwordFile, 0600);
