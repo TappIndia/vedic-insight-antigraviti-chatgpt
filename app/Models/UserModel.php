@@ -14,6 +14,7 @@ class UserModel extends Model
         'role_id',
         'name',
         'email',
+        'deleted_email',
         'phone',
         'password',
         'status',

@@ -128,6 +128,9 @@ $roleName = $role['name'] ?? 'User';
 
     <nav>
         <a href="<?= site_url('dashboard') ?>" class="active">Dashboard</a>
+        <?php if ((new \App\Libraries\AuthService())->hasPermission('View Users')): ?>
+            <a href="<?= site_url('users') ?>">User Management</a>
+        <?php endif; ?>
         <a href="#">Services</a>
         <a href="#">Bookings</a>
         <a href="#">Customers</a>
